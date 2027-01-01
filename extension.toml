@@ -9,7 +9,7 @@ snippets = ["./snippets/abnf.json"]
 
 [grammars.abnf]
 repository = "https://github.com/Ganji00/zed-abnf"
-rev = "0000000000000000000000000000000000000000"
+rev = "1a242d4b087c38e96eaf225204d434334c4cdceb"
 path = "tree-sitter-abnf"
 
 [language_servers.abnf-language-server]
