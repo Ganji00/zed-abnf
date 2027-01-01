@@ -1,0 +1,3 @@
+* text=auto eol=lf
+tree-sitter-abnf/src/** linguist-generated
+tree-sitter-abnf/src/scanner.c -linguist-generated

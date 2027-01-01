@@ -1,0 +1,199 @@
+==================
+Alternation, concatenation, repetition
+==================
+
+a = b c / 1*2d
+a =/ #e
+
+---
+
+(source_file
+  (rule
+    (rulename)
+    (alternation
+      (concatenation
+        (rulename)
+        (rulename))
+      (repetition
+        (repeat)
+        (rulename))))
+  (rule
+    (rulename)
+    (repetition
+      (repeat)
+      (rulename))))
+
+==================
+Groups and options
+==================
+
+a = *( "," b ) [ c ]
+
+---
+
+(source_file
+  (rule
+    (rulename)
+    (concatenation
+      (repetition
+        (repeat)
+        (group
+          (concatenation
+            (string
+              (quoted_string))
+            (rulename))))
+      (option
+        (rulename)))))
+
+==================
+Terminals
+==================
+
+a = "x" %s"Y" %x41-5A %d13.10 %b01 <prose>
+
+---
+
+(source_file
+  (rule
+    (rulename)
+    (concatenation
+      (string
+        (quoted_string))
+      (string
+        (string_prefix)
+        (quoted_string))
+      (number
+        (hexadecimal))
+      (number
+        (decimal))
+      (number
+        (binary))
+      (prose))))
+
+==================
+Core rules ignore case, and a longer name is no core rule
+==================
+
+DIGIT = digit DIGITS digit1-9 char-val CHAR8
+credentials = CR
+
+---
+
+(source_file
+  (rule
+    (rulename)
+    (concatenation
+      (core_rulename)
+      (rulename)
+      (rulename)
+      (rulename)
+      (rulename)))
+  (rule
+    (rulename)
+    (core_rulename)))
+
+==================
+Continuation lines, with comments and blank lines between them
+==================
+
+a = b / ; one
+; two
+
+    c
+d = e
+
+---
+
+(source_file
+  (rule
+    (rulename)
+    (alternation
+      (rulename)
+      (comment)
+      (comment)
+      (rulename)))
+  (rule
+    (rulename)
+    (rulename)))
+
+==================
+A list indented as a whole
+==================
+
+   a = b
+       c
+
+   d = e
+
+---
+
+(source_file
+  (rule
+    (rulename)
+    (concatenation
+      (rulename)
+      (rulename)))
+  (rule
+    (rulename)
+    (rulename)))
+
+==================
+A comment above a rule is outside of the rule before it
+==================
+
+a = b ; inside
+; outside
+c = d
+
+---
+
+(source_file
+  (rule
+    (rulename)
+    (rulename)
+    (comment))
+  (comment)
+  (rule
+    (rulename)
+    (rulename)))
+
+==================
+An unfinished rule leaves the next one alone
+==================
+
+a =
+b = c /
+d = ( e [ f
+g = (
+h = 1*
+i
+j =/ k
+
+---
+
+(source_file
+  (rule
+    (rulename))
+  (rule
+    (rulename)
+    (alternation
+      (rulename)))
+  (rule
+    (rulename)
+    (group
+      (concatenation
+        (rulename)
+        (option
+          (rulename)))))
+  (rule
+    (rulename)
+    (group))
+  (rule
+    (rulename)
+    (repetition
+      (repeat)))
+  (rule
+    (rulename))
+  (rule
+    (rulename)
+    (rulename)))

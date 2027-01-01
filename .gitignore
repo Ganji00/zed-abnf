@@ -1,0 +1,4 @@
+target/
+# Written by Zed when it builds a dev extension
+/grammars/
+/extension.wasm

@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Assembles a copy of the extension that Zed can install with
+# "zed: install dev extension" before anything is pushed.
+#
+# extension.toml points at a grammar commit on GitHub. The copy points at a
+# throwaway local repository instead, made from the grammar as it is on disk.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+extension="$root/target/dev-extension"
+grammar="$root/target/dev-grammar"
+
+[[ -f "$root/tree-sitter-abnf/src/parser.c" ]] || {
+  echo "error: run 'tree-sitter generate' in tree-sitter-abnf first" >&2
+  exit 1
+}
+
+mkdir -p "$extension" "$grammar"
+[[ -d "$grammar/.git" ]] || git -C "$grammar" init --quiet
+cp -R "$root/tree-sitter-abnf/." "$grammar/"
+git -C "$grammar" add --all
+git -C "$grammar" -c user.name=dev -c user.email=dev@localhost -c commit.gpgsign=false \
+  commit --quiet --allow-empty --no-verify -m "dev"
+rev="$(git -C "$grammar" rev-parse HEAD)"
+
+for path in Cargo.toml Cargo.lock LICENSE src languages snippets; do
+  rm -rf "${extension:?}/$path"
+  cp -R "$root/$path" "$extension/$path"
+done
+awk -v url="file://$grammar" -v rev="$rev" '
+  /^\[/ { grammar = ($0 == "[grammars.abnf]") }
+  grammar && /^repository/ { $0 = "repository = \"" url "\"" }
+  grammar && /^rev/ { $0 = "rev = \"" rev "\"" }
+  grammar && /^path/ { next }
+  { print }
+' "$root/extension.toml" >"$extension/extension.toml"
+
+cargo build --quiet --release --manifest-path "$root/abnf-language-server/Cargo.toml"
+
+cat <<EOF
+Install this directory with "zed: install dev extension":
+  $extension
+
+Until a release exists, point Zed at the local server in settings.json:
+  "lsp": {
+    "abnf-language-server": {
+      "binary": { "path": "$root/abnf-language-server/target/release/abnf-language-server" }
+    }
+  }
+EOF

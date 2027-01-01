@@ -1,0 +1,14 @@
+name = "ABNF"
+grammar = "abnf"
+path_suffixes = ["abnf"]
+line_comments = ["; "]
+tab_size = 2
+word_characters = ["-"]
+completion_query_characters = ["-"]
+autoclose_before = " \t\n)]/;"
+brackets = [
+  { start = "(", end = ")", close = true, newline = true, not_in = ["comment", "string"] },
+  { start = "[", end = "]", close = true, newline = true, not_in = ["comment", "string"] },
+  { start = "\"", end = "\"", close = true, newline = false, not_in = ["comment", "string"] },
+  { start = "<", end = ">", close = true, newline = false, not_in = ["comment", "string"] },
+]

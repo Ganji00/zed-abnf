@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: abnf-language-server
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: abnf-language-server
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: rustup target add wasm32-wasip2
+      - run: cargo fmt --check
+      - run: cargo clippy --target wasm32-wasip2 --locked -- -D warnings
+
+  grammar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tree-sitter-abnf
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: tree-sitter/setup-action@faab9a23fa6195da0f1cf868219cc1e89f238d3d # v2
+        with:
+          install-lib: false
+          tree-sitter-ref: v0.27.3
+      - name: The committed parser matches the grammar
+        run: tree-sitter generate && git diff --exit-code src
+      - run: tree-sitter test
+      - name: The queries match the grammar
+        run: |
+          echo 'a = b' > /tmp/a.abnf
+          for query in ../languages/abnf/*.scm; do
+            tree-sitter query "$query" /tmp/a.abnf
+          done

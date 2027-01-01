@@ -1,0 +1,27 @@
+{
+  "Rule": {
+    "prefix": "rule",
+    "body": "${1:name} = ${0:elements}",
+    "description": "Define a rule"
+  },
+  "Add alternatives": {
+    "prefix": "extend",
+    "body": "${1:name} =/ ${0:elements}",
+    "description": "Add alternatives to a rule that is already defined"
+  },
+  "Comma-separated list": {
+    "prefix": "list",
+    "body": "${1:element} *( \",\" ${1:element} )$0",
+    "description": "One or more elements with a comma between them"
+  },
+  "Character range": {
+    "prefix": "range",
+    "body": "%x${1:41}-${2:5A}$0",
+    "description": "Any one character in a range"
+  },
+  "Case-sensitive string": {
+    "prefix": "sensitive",
+    "body": "%s\"${1:text}\"$0",
+    "description": "A string that matches only in this case (RFC 7405)"
+  }
+}

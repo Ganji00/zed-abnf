@@ -1,0 +1,17 @@
+id = "abnf"
+name = "ABNF"
+version = "0.1.0"
+schema_version = 1
+authors = ["Mateusz Kiersnowski"]
+description = "ABNF (RFC 5234, RFC 7405) support: highlighting, outline, navigation, rename, and diagnostics."
+repository = "https://github.com/Ganji00/zed-abnf"
+snippets = ["./snippets/abnf.json"]
+
+[grammars.abnf]
+repository = "https://github.com/Ganji00/zed-abnf"
+rev = "0000000000000000000000000000000000000000"
+path = "tree-sitter-abnf"
+
+[language_servers.abnf-language-server]
+name = "ABNF Language Server"
+languages = ["ABNF"]

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "abnf",
+      "camelcase": "Abnf",
+      "scope": "source.abnf",
+      "path": ".",
+      "file-types": ["abnf"],
+      "highlights": "../languages/abnf/highlights.scm",
+      "injection-regex": "^abnf$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "ABNF grammar for tree-sitter",
+    "links": { "repository": "https://github.com/Ganji00/zed-abnf" }
+  }
+}
